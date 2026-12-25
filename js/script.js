@@ -1,9 +1,10 @@
 /* ==========================================================================
    BCSL504 Assignment 1 - Main JavaScript & jQuery (script.js)
-   Handles: Theme persistence, Mobile Menu, Fade-in, Project toggles, Print & Form Validation
+   Handles: Theme persistence, Mobile Menu, Scroll Fade-in, Skill Bars,
+            Project toggles, Print & Contact Form Validation
    ========================================================================== */
 
-// Apply saved theme immediately to avoid flash of wrong theme
+// Apply saved Dark/Light theme immediately to prevent colour flash
 (function () {
     const savedTheme = localStorage.getItem("siteTheme") || "light";
     if (savedTheme === "dark") {
@@ -13,16 +14,12 @@
 
 $(document).ready(function () {
 
-    // 1. Dark / Light Mode Toggle (persisted in localStorage across all pages)
+    // 1. Dark / Light Mode Toggle (persisted across pages in localStorage)
     const $themeBtn = $("#theme-toggle");
 
     function updateThemeButtonText() {
         const currentTheme = document.documentElement.getAttribute("data-theme");
-        if (currentTheme === "dark") {
-            $themeBtn.text("☀️ Light");
-        } else {
-            $themeBtn.text("🌙 Dark");
-        }
+        $themeBtn.text(currentTheme === "dark" ? "☀️ Light" : "🌙 Dark");
     }
 
     updateThemeButtonText();
@@ -44,15 +41,35 @@ $(document).ready(function () {
         $("#nav-links").slideToggle(250);
     });
 
-    // 3. jQuery Fade-in Effect for Page Sections
-    $(".fade-section").hide().fadeIn(600);
+    // 3. Smooth Scroll Fade-in Effect for Sections
+    function revealSectionsOnScroll() {
+        const windowBottom = $(window).scrollTop() + $(window).height();
 
-    // 4. jQuery Show/Hide Project Details (on projects.html)
+        $(".fade-section").each(function () {
+            const sectionTop = $(this).offset().top;
+            if (sectionTop < windowBottom - 40) {
+                $(this).addClass("visible");
+            }
+        });
+    }
+
+    // Run once on load (reveals top sections) and again while scrolling
+    revealSectionsOnScroll();
+    $(window).on("scroll", revealSectionsOnScroll);
+
+    // 4. Animate Coloured Skill Bars on Load (skills.html)
+    setTimeout(function () {
+        $(".skill-bar-fill").each(function () {
+            const level = $(this).attr("data-level");
+            $(this).css("width", level);
+        });
+    }, 200);
+
+    // 5. jQuery Show/Hide Project Details (projects.html)
     $(".toggle-details-btn").on("click", function () {
         const $details = $(this).siblings(".project-details");
         $details.slideToggle(250);
 
-        // Update button label cleanly
         if ($(this).text().trim() === "View Details") {
             $(this).text("Hide Details");
         } else {
@@ -60,16 +77,15 @@ $(document).ready(function () {
         }
     });
 
-    // 5. Print / Download Resume Button (uses @media print in style.css)
+    // 6. Print / Download Resume Button (uses @media print in style.css)
     $("#print-btn").on("click", function () {
         window.print();
     });
 
-    // 6. Front-end Contact Form Validation (on contact.html)
+    // 7. Front-end Contact Form Validation (contact.html)
     $("#contact-form").on("submit", function (event) {
-        event.preventDefault(); // Prevent actual form submission (front-end only)
+        event.preventDefault();
 
-        // Clear previous messages
         $(".error-msg").text("");
         $("#form-success").hide();
 
@@ -79,26 +95,22 @@ $(document).ready(function () {
 
         let isValid = true;
 
-        // Validate Name
         if (name.length < 2) {
             $("#name-error").text("Please enter your name (at least 2 characters).");
             isValid = false;
         }
 
-        // Validate Email using a simple regular expression
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailPattern.test(email)) {
             $("#email-error").text("Please enter a valid email address.");
             isValid = false;
         }
 
-        // Validate Message
         if (message.length < 10) {
             $("#message-error").text("Please enter a message of at least 10 characters.");
             isValid = false;
         }
 
-        // If all checks pass, show confirmation and reset form
         if (isValid) {
             $("#form-success")
                 .text("Thank you, " + name + "! Your message has been validated (front-end demo).")
